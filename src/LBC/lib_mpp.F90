@@ -1156,23 +1156,31 @@ CONTAINS
          WRITE(numcom,'(A,I3)') '   from which 3D : ', jj
          WRITE(numcom,'(A,I10)') ' Array max size : ', jh*jpi*jpj
          WRITE(numcom,*) ' '
-         WRITE(numcom,*) ' lbc_lnk called'
-         DO ji = 1, n_sequence_lbc - 1
-            IF( crname_lbc(ji) /= 'already counted' ) THEN
-               ccountname = crname_lbc(ji)
-               crname_lbc(ji) = 'already counted'
-               jcount = 1
-               DO jj = ji + 1, n_sequence_lbc
-                  IF( ccountname ==  crname_lbc(jj) ) THEN
-                     jcount = jcount + 1
-                     crname_lbc(jj) = 'already counted'
-                  ENDIF
-               END DO
-               WRITE(numcom,'(A, I4, A, A)') ' - ', jcount,' times by subroutine ', TRIM(ccountname)
+         ! List the routines that called `lbc_lnk`, but only if at least one call was recorded:
+         ! when no halo exchange was recorded (e.g. single-GPU build), `n_sequence_lbc = 0` and
+         ! `crname_lbc` was never allocated, so reading `crname_lbc(n_sequence_lbc)` would access
+         ! element 0 of an unallocated array (segmentation fault). Same guard as for `glb` & `dlg` below.
+         IF( n_sequence_lbc > 0 ) THEN
+            WRITE(numcom,*) ' lbc_lnk called'
+            DO ji = 1, n_sequence_lbc - 1
+               IF( crname_lbc(ji) /= 'already counted' ) THEN
+                  ccountname = crname_lbc(ji)
+                  crname_lbc(ji) = 'already counted'
+                  jcount = 1
+                  DO jj = ji + 1, n_sequence_lbc
+                     IF( ccountname ==  crname_lbc(jj) ) THEN
+                        jcount = jcount + 1
+                        crname_lbc(jj) = 'already counted'
+                     ENDIF
+                  END DO
+                  WRITE(numcom,'(A, I4, A, A)') ' - ', jcount,' times by subroutine ', TRIM(ccountname)
+               ENDIF
+            END DO
+            IF( crname_lbc(n_sequence_lbc) /= 'already counted' ) THEN
+               WRITE(numcom,'(A, I4, A, A)') ' - ', 1,' times by subroutine ', TRIM(crname_lbc(n_sequence_lbc))
             ENDIF
-         END DO
-         IF( crname_lbc(n_sequence_lbc) /= 'already counted' ) THEN
-            WRITE(numcom,'(A, I4, A, A)') ' - ', 1,' times by subroutine ', TRIM(crname_lbc(n_sequence_lbc))
+         ELSE
+            WRITE(numcom,*) ' No lbc_lnk call recorded '
          ENDIF
          WRITE(numcom,*) ' '
          IF( n_sequence_glb > 0 ) THEN
@@ -1211,8 +1219,10 @@ CONTAINS
          WRITE(numcom,*) ' '
          CLOSE(numcom)
          numcom = HUGE(0)   ! use this value to get .false. when testing numcom == -1 to decide if we need to call mpp_report
-         DEALLOCATE(ncomm_sequence)
-         DEALLOCATE(crname_lbc)
+         ! Free the `lbc` recording arrays, only if they were allocated: they are allocated only
+         ! when at least one `lbc_lnk` call was recorded during the first time step.
+         IF( ALLOCATED(ncomm_sequence) ) DEALLOCATE(ncomm_sequence)
+         IF( ALLOCATED(crname_lbc)     ) DEALLOCATE(crname_lbc)
       ENDIF
 #endif
    END SUBROUTINE mpp_report
