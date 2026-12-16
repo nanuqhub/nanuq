@@ -364,7 +364,10 @@ CONTAINS
       !!
       REAL(wp) :: zphi_m, zphi_c, zpsi_k, zpsi_c, zf, zc, zstb
       !!----------------------------------------------------------------------------------
-      zphi_m = ABS(1. - 15.*pzeta)**.25    !!Kansas unstable
+      ! Kansas function phi_m = ABS(1 - 15*zeta)^(1/4). A fourth root is the square root of a square root:
+      ! two SQRT calls are much cheaper than the generic power function "**.25" (which calls pow()),
+      ! and the result is the same up to the last bit.
+      zphi_m = SQRT( SQRT( ABS(1. - 15.*pzeta) ) )    !!Kansas unstable
       !
       zpsi_k = 2.*LOG((1. + zphi_m)/2.) + LOG((1. + zphi_m*zphi_m)/2.)   &
          & - 2.*ATAN(zphi_m) + 0.5*rpi
@@ -409,9 +412,11 @@ CONTAINS
       REAL(wp) :: psi_h_coare
       REAL(wp), INTENT(in) :: pzeta
       !!
-      REAL(wp) :: zphi_h, zphi_c, zpsi_k, zpsi_c, zf, zc, zstb
+      REAL(wp) :: zphi_h, zphi_c, zpsi_k, zpsi_c, zf, zc, zstb, zz
       !!----------------------------------------------------------------
-      zphi_h = (ABS(1. - 15.*pzeta))**.5  !! Kansas unstable   (zphi_h = zphi_m**2 when unstable, zphi_m when stable)
+      ! Kansas function phi_h = ABS(1 - 15*zeta)^(1/2). A power 1/2 is just a square root:
+      ! SQRT is much cheaper than the generic power function "**.5", and the result is the same.
+      zphi_h = SQRT( ABS(1. - 15.*pzeta) )  !! Kansas unstable   (zphi_h = zphi_m**2 when unstable, zphi_m when stable)
       !
       zpsi_k = 2.*LOG((1. + zphi_h)/2.)
       !
@@ -425,8 +430,12 @@ CONTAINS
       zc = MIN(50._wp,0.35_wp*pzeta)
       zstb = 0.5 + SIGN(0.5_wp, pzeta)
       !
+      ! zz = ABS(1 + 2*zeta/3) is computed once and stored, because we need zz^(3/2).
+      ! A power 3/2 is written zz*SQRT(zz): one multiplication and one SQRT are much cheaper than
+      ! the generic power function "**1.5" (which calls pow()), and the result is the same up to the last bit.
+      zz = ABS(1. + 2.*pzeta/3.)
       psi_h_coare = (1.-zstb) * ( (1. - zf)*zpsi_k + zf*zpsi_c ) &
-         &                  -zstb  * ( (ABS(1. + 2.*pzeta/3.))**1.5     &
+         &                  -zstb  * ( zz*SQRT(zz)     &
          &                            + .6667*(pzeta - 14.28)/EXP(zc) + 8.525 )
       !!
    END FUNCTION psi_h_coare

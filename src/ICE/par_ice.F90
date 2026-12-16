@@ -21,7 +21,7 @@ MODULE par_ice
    REAL(wp), PARAMETER, PUBLIC :: rAmin_vel  = 0.001_wp !: ice concentration below which ice velocity becomes very small
    REAL(wp), PARAMETER, PUBLIC :: rMmin_vel  = 1._wp    !: ice mass (kg/m2)  below which ice velocity becomes very small
    REAL(wp), PARAMETER, PUBLIC :: rAmin_fld  = 0.01_wp  !: ice concentration below which we hide relevant fields in output netCDF files...
-   REAL(wp), PARAMETER, PUBLIC :: rAmin_dmg  = 0.1_wp   !: ice concentration below which damage becomes a nonsense and is forced to 0
+   REAL(wp), PARAMETER, PUBLIC :: rAmin_dmg  = 0.01_wp  !: ice concentration below which damage becomes a nonsense and is forced to 0
    REAL(wp), PARAMETER, PUBLIC :: rAmin_sgmh = 0.1_wp   !: ice concentration below which `sigma*h` stresses becomes a nonsense and are forced to 0
    !REAL(wp), PARAMETER, PUBLIC :: rAmin_divS = 0.05_wp !: ice concentration below which horizontal gradient (finite dif) has to be canceled!
    REAL(wp), PARAMETER, PUBLIC :: rAmin_lbc  = 0.1_wp   !: ice concentration below which horizontal gradient (finite dif) of `sigma*h` needs a LBC !

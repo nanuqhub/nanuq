@@ -282,7 +282,10 @@ CONTAINS
       zta = pzeta
       !
       ! Unstable stratification:
-      zx = ABS(1._wp - 16._wp*zta)**0.25_wp              !  (16 here, not 15!)
+      ! Compute zx = ABS(1 - 16*zta)^(1/4). A fourth root is the square root of a square root:
+      ! two SQRT calls are much cheaper than the generic power function "**0.25_wp" (which calls pow()),
+      ! and the result is the same up to the last bit. This is in the iteration loop, so it runs for each ice point.
+      zx = SQRT( SQRT( ABS(1._wp - 16._wp*zta) ) )       !  (16 here, not 15!)
 
       zpsi_u = LOG( 0.5_wp*(1._wp + zx*zx) ) + 2._wp*LOG( 0.5_wp*(1._wp + zx) ) - 2._wp*ATAN( zx ) + 0.5_wp*rpi  ! Eq.(30) Jordan et al. 1999:
 
@@ -335,7 +338,10 @@ CONTAINS
       zta = pzeta
 
       ! Unstable stratification:
-      zx = ABS(1._wp - 16._wp*zta)**0.25_wp              !  (16 here, not 15!)
+      ! Compute zx = ABS(1 - 16*zta)^(1/4). A fourth root is the square root of a square root:
+      ! two SQRT calls are much cheaper than the generic power function "**0.25_wp" (which calls pow()),
+      ! and the result is the same up to the last bit. This is in the iteration loop, so it runs for each ice point.
+      zx = SQRT( SQRT( ABS(1._wp - 16._wp*zta) ) )       !  (16 here, not 15!)
 
       zpsi_u =   2._wp*LOG( 0.5_wp * (1._wp + zx*zx) )  ! Eq.(31) Jordan et al. 1999
 

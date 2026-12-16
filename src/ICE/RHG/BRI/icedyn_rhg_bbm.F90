@@ -280,8 +280,9 @@ CONTAINS
             xxpCt(ji,jj) = zzt
             xxpCf(ji,jj) = zzf
             !
-            xPmax_t(ji,jj)  = -rn_P0 * zzt * zht**2.5_wp ! `2.5` because vert. integrated sigmas => `h^3/2 * h`
-            xPmax_f(ji,jj)  = -rn_P0 * zzf * zhf**2.5_wp !   "               "               "             "
+            ! Vertically-integrated `Pmax` (Eq.8 of Olason et al. multiplied by `h`):
+            xPmax_t(ji,jj)  = -rn_P0 * zzt * zht*zht*SQRT(zht) ! `h^(5/2)` because vert. integrated sigmas => `h^3/2 * h`
+            xPmax_f(ji,jj)  = -rn_P0 * zzf * zhf*zhf*SQRT(zhf) !   "               "               "             "
             !
             xScHt(ji,jj)  = ( rn_l_ref / REAL(res_grd_loc_t(ji,jj),wp) )**rn_pow_scl_res * zht  ! to scale cohesion / Δx in Mohr-Coulomn test (! multiply with `h` "  " ")
             xScHf(ji,jj)  = ( rn_l_ref / REAL(res_grd_loc_f(ji,jj),wp) )**rn_pow_scl_res * zhf  !       "        "       "        "       "        "       "        "

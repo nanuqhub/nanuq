@@ -383,12 +383,13 @@ CONTAINS
       REAL(wp), INTENT(in) :: pzeta
       REAL(wp)             :: psi_m_ecmwf
       !!
-      REAL(wp) :: zta, zx2, zx, ztmp, zpsi_unst, zpsi_stab, zstab, zc
+      REAL(wp) :: zta, zx2, zx, ztmp, zpsi_unst, zpsi_stab, zstab, zc, z2_3
       !!--------------------------------------------------------------------------------------------
+      z2_3 = 2._wp/3._wp
       zc = 5._wp/0.35_wp
 
-      zta = pzeta
-      CALL cap_zeta( zta )
+      !! `zeta` is capped to remain "reasonable"
+      zta = MIN( MAX( pzeta, -50._wp ), 5._wp )
 
       ! *** Unstable (Paulson 1970)    [eq.3.20, Chap.3, p.33, IFS doc - Cy31r1] :
       zx2 = SQRT( ABS(1._wp - 16._wp*zta) )  ! (1 - 16z)^0.5
@@ -397,8 +398,7 @@ CONTAINS
       zpsi_unst = LOG( 0.125_wp*ztmp*ztmp*(1._wp + zx2) ) - 2._wp*ATAN( zx ) + 0.5_wp*rpi
 
       ! *** Stable                   [eq.3.22, Chap.3, p.33, IFS doc - Cy31r1] :
-      zpsi_stab = -2._wp/3._wp*(zta - zc)*EXP(-0.35_wp*zta) &
-         &        - zta - 2._wp/3._wp*zc
+      zpsi_stab = -z2_3*(zta - zc)*EXP(-0.35_wp*zta) - zta - z2_3*zc
       !
       zstab = 0.5_wp + SIGN(0.5_wp, zta) ! zta > 0 => zstab = 1
       !
@@ -425,21 +425,22 @@ CONTAINS
       !$acc routine
       REAL(wp), INTENT(in) :: pzeta
       REAL(wp)             :: psi_h_ecmwf
-      !!
-      REAL(wp) ::  zta, zx2, zpsi_unst, zpsi_stab, zstab, zc
       !!--------------------------------------------------------------------------------------------
-      zc = 5._wp/0.35_wp
+      REAL(wp) ::  zta, zx2, zpsi_unst, zpsi_stab, zstab, zc, zz, z2_3
+      !!--------------------------------------------------------------------------------------------
+      z2_3 = 2._wp/3._wp
+      zc  = 5._wp/0.35_wp
 
-      zta = pzeta
-      CALL cap_zeta( zta )
+      !! `zeta` is capped to remain "reasonable"
+      zta = MIN( MAX( pzeta, -50._wp ), 5._wp )
 
       ! *** Unstable (Paulson 1970)   [eq.3.20, Chap.3, p.33, IFS doc - Cy31r1] :
       zx2 = SQRT( ABS(1._wp - 16._wp*zta) )  ! (1 -16z)^0.5
       zpsi_unst = 2._wp*LOG( 0.5_wp*(1._wp + zx2) )
       !
       ! *** Stable [eq.3.22, Chap.3, p.33, IFS doc - Cy31r1] :
-      zpsi_stab = -2._wp/3._wp*(zta - zc)*EXP(-0.35_wp*zta) &
-         &       - ABS(1._wp + 2._wp/3._wp*zta)**1.5_wp - 2._wp/3._wp*zc + 1._wp
+      zz = ABS(1._wp + z2_3*zta)
+      zpsi_stab = -z2_3*(zta - zc)*EXP(-0.35_wp*zta) - zz*SQRT(zz) - z2_3*zc + 1._wp
       !! LB: added ABS() to avoid NaN values when unstable, which contaminates the unstable solution...
       !
       zstab = 0.5_wp + SIGN(0.5_wp, zta) ! zta > 0 => zstab = 1
@@ -450,22 +451,4 @@ CONTAINS
    END FUNCTION psi_h_ecmwf
 
    !!===============================================================================================
-
-   SUBROUTINE cap_zeta( pzeta )
-      !!--------------------------------------------------------------------------------------------
-      !$acc routine
-      REAL(wp), INTENT(inout) :: pzeta
-      REAL(wp) ::  zta
-      !!--------------------------------------------------------------------------------------------
-      !#fixme: Jean Bildot & Sam Hatfield @ ECMWF, complain that
-      !        `EXP(-0.35_wp*zta)` later blows up in single precision when unstable with big `zta`
-      !#fixme: LB suggests:
-      zta = MAX( pzeta , -50._wp ) ! => regions where `zeta<-50.` are given value -50 (still unrealistic but numerically safe?)
-      !                            !  ==> prevents numerical problems such as overflows...
-      zta = MIN(  zta ,   5._wp )  !`zeta` plateaus at 5 in very stable conditions (L>0 and small!), inherent to ECMWF algo!
-      !
-      pzeta = zta
-   END SUBROUTINE cap_zeta
-   !!======================================================================
-
 END MODULE sbcblk_algo_ecmwf
