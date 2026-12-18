@@ -1,6 +1,9 @@
-##############################################################
-# FRAZILO (Mac Pro / Debian 13) / AMD's ROCm 7.2 / OpenMPI 5 #
-##############################################################
+####################################################################################################
+# FRAZILO (Mac Pro with a "AMD Radeon Pro W5700X" running Debian 13) / AMD's ROCm 7.2 / OpenMPI 5  #
+#
+#    "AMD Radeon Pro W5700X" => `rocminfo | grep gfx | head -1` says: "gfx1010" !
+#
+####################################################################################################
 
 %NCDF_HOME           /opt/hdf5_netcdf4_rocm_ompi5
 %HDF5_HOME           /opt/hdf5_netcdf4_rocm_ompi5

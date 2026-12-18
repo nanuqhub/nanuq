@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
 NANUQ_EXE="../../../../cfgs/generic/BLD/bin/nanuq.exe"
 
@@ -9,6 +9,23 @@ else
     echo "I cannot find file: ${fsrc} !  :("
     exit
 fi
+
+igpu=0
+if [ "$1" = "gpu" ] || [ "$1" = "GPU" ]; then
+    igpu=1
+    #
+    if [ "${XIOS_GPU_EXE}" = "" ]; then
+        echo
+        echo " * Set the \`XIOS_GPU_EXE\` variable for \``hostname`\` in ${fsrc} !"
+        echo
+        exit
+    fi
+    export XIOS_EXE=${XIOS_GPU_EXE}
+fi
+
+#echo " XIOS_GPU_EXE = ${XIOS_GPU_EXE}"
+#echo " XIOS_GPU = ${XIOS_EXE}"
+#exit
 
 dir_in="${DIR_NC_IN}/HUDSON12"
 dir_in_stdl="${dir_in}/standalone"
