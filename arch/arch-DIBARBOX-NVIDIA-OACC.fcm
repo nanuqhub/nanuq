@@ -1,4 +1,9 @@
-# DIBARBOX / brodeau nvidia/NVFORTRAN with OpenACC
+#########################################################################################################
+# DIBARBOX (PC with "NVIDIA GeForce RTX 4090" running Ubuntu 24.04.5 LTS) / NVIDIA HPC SDK toolkit 26.9
+#
+#    "GeForce RTX 4090" => `nvaccelinfo | grep Target | head -1` says: "cc89" !
+#
+#########################################################################################################
 
 %NCDF_HOME           /opt/hdf5_netcdf4_nvidia_par
 %HDF5_HOME           /opt/hdf5_netcdf4_nvidia_par
@@ -6,16 +11,11 @@
 
 %NCDF_INC            -I%NCDF_HOME/include
 %NCDF_LIB            -L%NCDF_HOME/lib -lnetcdf -lnetcdff -L%HDF5_HOME/lib -lhdf5_hl -lhdf5 -lhdf5 -L/usr/lib64 -lz -lcurl -lstdc++
-
-%XIOS_INC            -I%XIOS_HOME/inc 
+%XIOS_INC            -I%XIOS_HOME/inc
 %XIOS_LIB            -L%XIOS_HOME/lib -lxios
 
 
 %FC                  mpif90
-
-
-
-
 
 %BASE_FFLAGS         -i4 -r8 -Minit-integer=zero -Minit-real=zero
 
@@ -40,28 +40,13 @@
 # ~~~~~~~~~~~~~~~~~~~~
 %FPPFLAGS            -P  -traditional %GPU_FPP_FLAGS
 %FCFLAGS             %BASE_FFLAGS %PROD_FFLAGS %GPU_BASE_FLAGS %GPU_PROD_FLAGS
-#
+
 # Debug with GPU:
 # ~~~~~~~~~~~~~~
 ###%FPPFLAGS            -P  -traditional %GPU_FPP_FLAGS -D_TRDBG
 #%FPPFLAGS            -P  -traditional %GPU_FPP_FLAGS
 #%FCFLAGS             %BASE_FFLAGS %DEV_FFLAGS %GPU_BASE_FLAGS %GPU_DEV_FLAGS
 
-
-## Production on CPU only:
-## ~~~~~~~~~~~~~~~~~~~~~~~
-##%FPPFLAGS            -P  -traditional
-##%FCFLAGS             %BASE_FFLAGS %PROD_FFLAGS
-##
-## Debug on CPU only:
-## ~~~~~~~~~~~~~~~~~~
-####%FPPFLAGS            -P  -traditional -D_TRDBG
-##%FPPFLAGS            -P  -traditional
-##%FCFLAGS             %BASE_FFLAGS %DEV_FFLAGS
-
-
-
-## -ffpe-trap=invalid|zero|overflow|underflow|inexact
 
 %FFLAGS              %FCFLAGS
 

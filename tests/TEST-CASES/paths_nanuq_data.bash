@@ -31,6 +31,19 @@ case ${hostnm} in
         export FATM_ERA5_DIR="/SUMMER/SASIP/model-forcings/atmo_forcing/ERA5_Arctic"
         ;;
     #   
+    "dibarbox")
+        export DIR_NC_IN="/data2/laurent/INPUT_NANUQ_DISTRIB"
+
+        export ERA5_HUDSON12_DIR="/data2/laurent/NANUK12/ERA5-HUDSON12"
+
+        export XIOS_EXE=""
+        export XIOS_GPU_EXE="/opt/xios2_trunk_nvidia/bin/xios_server.exe"
+        
+        export XIOS_OA3_EXE="/opt/xios2_trunk_nvidia_oa3.NEW"
+
+        export FATM_ERA5_DIR="/data2/laurent/atmo_forcing/ERA5_Arctic"
+        ;;
+    #   
     "luitel")
         export DIR_NC_IN="/data/gcm_setup/INPUT_NANUQ_DISTRIB"
 

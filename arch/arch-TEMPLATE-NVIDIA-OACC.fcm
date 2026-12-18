@@ -1,4 +1,9 @@
-# NVIDIA RTX 4090 / brodeau nvidia/NVFORTRAN with OpenACC
+#########################################################################################################
+# DIBARBOX (PC with "NVIDIA GeForce RTX 4090" running Ubuntu 24.04.5 LTS) / NVIDIA HPC SDK toolkit 26.9
+#
+#    "GeForce RTX 4090" => `nvaccelinfo | grep Target | head -1` says: "cc89" !
+#
+#########################################################################################################
 
 %NCDF_HOME           /opt/hdf5_netcdf4_nvidia_par
 %HDF5_HOME           /opt/hdf5_netcdf4_nvidia_par

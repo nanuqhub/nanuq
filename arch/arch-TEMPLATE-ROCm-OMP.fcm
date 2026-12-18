@@ -8,7 +8,6 @@
 %NCDF_HOME           /opt/hdf5_netcdf4_rocm_ompi5
 %HDF5_HOME           /opt/hdf5_netcdf4_rocm_ompi5
 %XIOS_HOME           /opt/xios2-trunk_rocm_ompi5
-%OASIS_HOME
 
 %NCDF_INC            -I%NCDF_HOME/include
 %NCDF_LIB            -L%NCDF_HOME/lib -lnetcdf -lnetcdff -L%HDF5_HOME/lib -lhdf5_hl -lhdf5 -lhdf5 -L/usr/lib64 -lz -lcurl -lstdc++
@@ -26,15 +25,16 @@
 %DEV_FFLAGS          -O2  -g
 
 
-
-# OpenMP:
-# ~~~~~~~
+###########
+# OpenMP: #
+###########
 %GPU_BASE_FLAGS      -fopenmp --offload-arch=gfx1010 -fopenmp-version=51 -foptimization-record-file=./optimization_remarks.out
 %GPU_PROD_FLAGS
 %GPU_DEV_FLAGS       
 %GPU_FPP_FLAGS       -D_OPENMP
 %GPU_LD_FLAGS        -fopenmp --offload-arch=gfx1010 -fopenmp-version=51
 
+#######################################################
 
 
 # Production with GPU:
