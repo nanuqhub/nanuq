@@ -52,6 +52,14 @@ You can launch the simulation on `N` cores for NANUQ and `M` cores for the XIOS 
 
 ```mpirun -n <N> ./nanuq.exe: -n <M> ./xios_server.exe```
 
+### On the GPU
+
+Use the `gpu` argument when calling `prepare_prod_dir.sh`.
+
+```bash
+./prepare_prod_dir.sh gpu
+mpirun -n 1 ./nanuq.exe: -n <M> ./xios_server.exe
+```
 
 ### Cleaning the current directory
 

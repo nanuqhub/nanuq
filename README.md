@@ -167,14 +167,14 @@ As mentioned above (*About GPU offloading*), OpenACC directives are the default 
 
 #### Compile for OpenMP
 
-First, all NANUQ source files under `./src` featuring OpenACC directives are translated for OpenMP using a set of Bash scripts. The translated files are saved under `./cfgs/generic/MY_SRC/` or `./cfgs/generic_cpl_oce/MY_SRC/`.
+First, all NANUQ source files under `./src` featuring OpenACC directives are going to be translated for OpenMP using a set of Bash scripts. The translated files are saved under `./cfgs/generic/MY_SRC/` or `./cfgs/generic_cpl_oce/MY_SRC/`.
 
 The script to use is `./PREPARE_OMP_SRC.sh`. The `VERSION_OMP` variable in this script specifies the OpenMP version to target. Use `VERSION_OMP=5.1` for recent ROCm compilers and `VERSION_OMP=4.x` for NVIDIA compilers.
 
-For example, to prepare the standalone version of NANUQ treating 16 files at a time (uses 16 CPU cores):
+For example, to prepare the standalone version of NANUQ treating 16 files at a time (16 processes launched in parallel):
 
 ```bash
-./clean_all.sh all
+./clean_all.sh generic
 ./PREPARE_OMP_SRC.sh generic 16
 ```
 
@@ -186,8 +186,11 @@ cat *.log | grep -i error
 
 All translated source files can be found under `./cfgs/generic/MY_SRC`.
 
-You can now compile NANUQ using the appropriate GPU OpenMP compilation flags for your hardware.
+You can now compile NANUQ using the appropriate GPU OpenMP compilation flags for your hardware, use the `arch/arch-TEMPLATE-ROCm-OMP.fcm` as your template for your arch file.
 
+```bash
+./makenanuq -m <ARCH>-ROCm-OMP -r generic -j 16
+```
 
 
 
