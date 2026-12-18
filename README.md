@@ -192,11 +192,6 @@ You can now compile NANUQ using the appropriate GPU OpenMP compilation flags for
 ./makenanuq -m <ARCH>-ROCm-OMP -r generic -j 16
 ```
 
-
-
-
-<br>
-
 <br>
 
 ## Getting started with NANUQ
