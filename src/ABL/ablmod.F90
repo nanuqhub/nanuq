@@ -1287,7 +1287,7 @@ CONTAINS
          DO jk = 1, jpka
             DO ji=Nis0, Nie0
                zcff  = MAX( rn_phimax, rn_Ric * mxlm_abl( ji, jj, jk ) * mxld_abl( ji, jj, jk )  &
-                  &     * MAX( zbn2(ji, jj, jk), rsmall ) / tke_abl( ji, jj, jk, nt_a ) )
+                  &  * zbn2(ji, jj, jk) / tke_abl( ji, jj, jk, nt_a ) )
                zcff2 =  1. / ( 1. + zcff )   !<-- phi_z(z)
                zcff  = mxlm_abl( ji, jj, jk ) * SQRT( tke_abl( ji, jj, jk, nt_a ) )
                !!FL: MAX function probably useless because of the definition of mxl_min
