@@ -841,7 +841,7 @@ CONTAINS
                ELSE
                   z_elem_b( ji, jk ) = e3w_abl(jk) - z_elem_a( ji, jk ) - z_elem_c( ji, jk )   &
                      &               + e3w_abl(jk) * rDt_abl * rn_Ceps * sqrt(tke_abl( ji, jj, jk, nt_n )) / mxld_abl(ji,jj,jk)   &  ! diagonal
-                     &               - e3w_abl(jk) * rDt_abl * zbuoy
+                     &               - e3w_abl(jk) * rDt_abl * zbuoy  / tke_abl( ji, jj, jk, nt_n )
                   tke_abl( ji, jj, jk, nt_a ) = e3w_abl(jk) * ( tke_abl( ji, jj, jk, nt_n ) + rDt_abl *  zshear )                    ! right-hand-side
                ENDIF
             END DO
